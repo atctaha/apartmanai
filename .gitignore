@@ -1,4 +1,4 @@
-# Ortam değişkenleri / gizli bilgiler
+# Gizli bilgiler
 .env
 *.env
 !.env.example
@@ -8,22 +8,28 @@ __pycache__/
 *.py[cod]
 venv/
 .venv/
-*.egg-info/
 
-# Veritabanı ve çalışma zamanı dosyaları
+# Veritabanı / yüklenen dosyalar
 *.db
 *.sqlite3
-backend/instance/
-backend/uploads/*
-!backend/uploads/.gitkeep
-backend/logs/
-*.log
+backend/uploads/
+
+# Node
+node_modules/
+dist/
 
 # Flutter
-mobile/.dart_tool/
 mobile/build/
+mobile/.dart_tool/
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/macos/Pods/
+
+# Geçici ekran görüntüsü klasörü
+docs/mobile-raw/
 
 # Sistem / editör
 .DS_Store
 .vscode/
 .idea/
+*.iml

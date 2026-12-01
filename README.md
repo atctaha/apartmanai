@@ -1,127 +1,149 @@
-# 🏢 AptiSafe AI — Yapay Zeka Destekli Apartman Yönetim Sistemi
+# 🏢 AptiSafe AI — Akıllı Apartman Yönetim Sistemi
 
-Apartman/site yöneticileri ve sakinler için aidat, gider, talep ve duyuru yönetimini tek panelde toplayan; faturaları **OpenAI** ile analiz edip olağandışı giderleri otomatik tespit eden web uygulaması.
+Apartman ve site yönetimini **web paneli** ve **iOS/Android mobil uygulama** üzerinden tek sistemde toplayan; faturaları **OpenAI Vision** ile okuyup olağandışı giderleri otomatik tespit eden full-stack bir proje.
 
-![Yönetici Dashboard](docs/screenshots/manager-dashboard.png)
+<p align="center">
+  <img src="docs/screenshots/web-admin-dashboard.png" width="68%" />
+  &nbsp;
+  <img src="docs/screenshots/mobile-admin-dashboard.png" width="24%" />
+</p>
+
+| | |
+|---|---|
+| 🖥️ **Web** | React 19 + Vite + Tailwind CSS |
+| 📱 **Mobil** | Flutter (iOS & Android) |
+| ⚙️ **Backend** | Python Flask REST API + JWT |
+| 🤖 **Yapay Zeka** | OpenAI Vision (fatura analizi), Tesseract OCR |
 
 ---
 
 ## ✨ Özellikler
 
-### 👔 Yönetici Paneli
-- **Dashboard** — toplam kasa, tahsilat oranı, açık talepler, ödenmemiş aidatlar
-- **Sakin Listesi** — daire ve sakin ekleme / düzenleme / silme, doluluk durumu
-- **Aidat & Finans** — ödemeleri takip etme, bekleyen ve gecikmiş ödemeler
-- **AI Fatura Analizi** — fatura yükleme, OpenAI ile kategori çıkarımı ve **anomali tespiti** (önceki aylara göre %20+ / %50+ sapma)
-- **Talep Yönetimi** — sakin taleplerini durum/kategoriye göre filtreleme, yanıtlama, durum güncelleme
-- **Duyurular** — öncelik seviyeli (düşük / orta / yüksek / acil) duyuru yayınlama
+### 👔 Yönetici
+- **Dashboard**: kasa, tahsilat oranı, açık talepler, ödenmemiş aidatlar ve aylık gelir-gider grafiği
+- **Aidat & Finans**: aidat atama, ödeme takibi, gider kayıtları, net bakiye
+- **AI Fatura Analizi**: fatura fotoğrafı yüklenir, OpenAI Vision başlığı, tutarı ve dönemi çıkarır, **önceki faturalara göre anomali tespiti** yapar
+- **Talep Yönetimi**: sakin taleplerini yanıtlama ve durumlarını güncelleme
+- **Anketler**: anket oluşturma, canlı sonuçları izleme, anketi kapatma
+- **Duyurular** ve **Sakin yönetimi**
 
-### 🏠 Sakin Paneli
-- Kişisel borç ve ödenmiş aidat özeti
-- Talep / şikayet oluşturma ve yanıtları takip etme
-- Duyuruları görüntüleme
+### 🏠 Sakin
+- Borç durumu ve ödeme geçmişi
+- **QR misafir kodu**: misafir veya kurye için süreli ya da tek kullanımlık QR kod oluşturma; kapıdaki görevli kodu `/verify/:code` sayfasından doğrular
+- Anketlere oy verme
+- Talep ve şikayet oluşturma, yönetici yanıtlarını görme
+- Duyurular
 
 ---
 
-## 📸 Ekran Görüntüleri
+## 📱 Mobil Uygulama (Flutter)
+
+### Yönetici
+| Dashboard | Sakinler | Finans | AI Fatura |
+|---|---|---|---|
+| ![](docs/screenshots/mobile-admin-dashboard.png) | ![](docs/screenshots/mobile-admin-residents.png) | ![](docs/screenshots/mobile-admin-finance.png) | ![](docs/screenshots/mobile-admin-ai-invoice.png) |
+
+| İletişim | Anketler | Giriş |
+|---|---|---|
+| ![](docs/screenshots/mobile-admin-communication.png) | ![](docs/screenshots/mobile-admin-polls.png) | ![](docs/screenshots/mobile-login.png) |
+
+### Sakin
+| Ana Sayfa | Misafir Kodları | QR Kod | Anketler |
+|---|---|---|---|
+| ![](docs/screenshots/mobile-resident-dashboard.png) | ![](docs/screenshots/mobile-resident-visitor-codes.png) | ![](docs/screenshots/mobile-resident-qr.png) | ![](docs/screenshots/mobile-resident-polls.png) |
+
+| Duyurular | Talepler |
+|---|---|
+| ![](docs/screenshots/mobile-resident-announcements.png) | ![](docs/screenshots/mobile-resident-requests.png) |
+
+---
+
+## 🖥️ Web Paneli (React)
 
 | Giriş | Yönetici Dashboard |
 |---|---|
-| ![Giriş](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/manager-dashboard.png) |
+| ![](docs/screenshots/web-login.png) | ![](docs/screenshots/web-admin-dashboard.png) |
 
-| Sakin Listesi | Aidat & Finans |
+| Aidat & Finans | AI Fatura Analizi |
 |---|---|
-| ![Sakinler](docs/screenshots/manager-residents.png) | ![Ödemeler](docs/screenshots/manager-payments.png) |
+| ![](docs/screenshots/web-admin-finance.png) | ![](docs/screenshots/web-admin-invoice-ai.png) |
 
-| AI Fatura Analizi | Talep Yönetimi |
+| Anket Yönetimi | Talep Yönetimi |
 |---|---|
-| ![Giderler](docs/screenshots/manager-expenses.png) | ![Talepler](docs/screenshots/manager-complaints.png) |
+| ![](docs/screenshots/web-admin-polls.png) | ![](docs/screenshots/web-admin-requests.png) |
 
-| Sakin Dashboard | Sakin Talepleri |
+| Site Sakinleri | Duyurular |
 |---|---|
-| ![Sakin Dashboard](docs/screenshots/resident-dashboard.png) | ![Sakin Talepleri](docs/screenshots/resident-complaints.png) |
+| ![](docs/screenshots/web-admin-residents.png) | ![](docs/screenshots/web-admin-announcements.png) |
 
----
-
-## 🛠️ Teknolojiler
-
-| Katman | Teknoloji |
+| Sakin — Borç Durumu | Sakin — Talepler |
 |---|---|
-| Backend | Python, Flask 3, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-Limiter |
-| Veritabanı | SQLite (varsayılan) — MySQL'e geçişe hazır (PyMySQL) |
-| Yapay Zeka | OpenAI API (fatura analizi, anomali tespiti) |
-| Frontend | HTML, CSS, Vanilla JavaScript |
-| Mobil | Flutter (geliştirme aşamasında) |
-| Güvenlik | JWT kimlik doğrulama, bcrypt/argon2 şifre hash, rol tabanlı yetkilendirme |
+| ![](docs/screenshots/web-resident-dashboard.png) | ![](docs/screenshots/web-resident-all-requests.png) |
 
 ---
 
 ## 🚀 Kurulum
 
+### 1. Backend (Flask): `http://localhost:5001`
 ```bash
-git clone https://github.com/atctaha/apartmanai.git
-cd apartmanai/backend
-
+cd backend
 python3 -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
 cp .env.example .env              # OPENAI_API_KEY ve secret key'leri doldur
-python scripts/seed_data.py       # örnek veri (opsiyonel)
-python run.py
+python add_users.py               # demo kullanıcılar
+python app.py
+```
+> `OPENAI_API_KEY` boş bırakılırsa fatura analizi **simülasyon modunda** çalışır.
+> OCR için sistemde Tesseract kurulu olmalıdır (`brew install tesseract`).
+
+### 2. Web (React + Vite): `http://localhost:5173`
+```bash
+cd web
+npm install
+npm run dev
 ```
 
-Tarayıcıda aç: **http://localhost:5001**
+### 3. Mobil (Flutter)
+```bash
+cd mobile
+flutter pub get
+flutter run                       # iOS Simulator / Android Emulator
+```
+> Fiziksel cihazda çalıştırırken `lib/services/api_service.dart` dosyasındaki `baseUrl` değerini bilgisayarının yerel IP'si ile değiştir.
 
-### 🔑 Demo Hesaplar (seed_data ile)
-
+### 🔑 Demo Hesaplar
 | Rol | E-posta | Şifre |
 |---|---|---|
-| Yönetici | manager@apartman.com | manager123 |
-| Sakin | resident1@apartman.com | resident123 |
+| Yönetici | admin@aptisafe.com | admin123 |
+| Sakin | user@aptisafe.com | user123 |
 
 ---
 
 ## 📁 Proje Yapısı
 
 ```
-apartmanai/
-├── backend/
-│   ├── app/
-│   │   ├── models/      # User, Apartment, Payment, Expense, Complaint, Announcement, Anomaly
-│   │   ├── routes/      # auth, manager, resident, payment, expense, complaint, announcement
-│   │   ├── services/    # OpenAI, e-posta, ödeme servisleri
-│   │   └── utils/       # decorator'lar, validator'lar, yardımcılar
-│   ├── config/          # ayarlar ve veritabanı
-│   ├── scripts/         # init_db, seed_data, create_admin
-│   └── run.py
-├── frontend/
-│   ├── manager/         # yönetici sayfaları
-│   ├── resident/        # sakin sayfaları
-│   ├── shared/          # ortak CSS/JS (api.js, auth.js)
-│   └── login.html
-├── mobile/              # Flutter uygulaması
-└── docs/                # API, veritabanı şeması, kurulum, ekran görüntüleri
+aptisafe-ai/
+├── backend/                 # Flask REST API
+│   ├── app.py               # uygulama + blueprint kayıtları
+│   ├── models.py            # User, Due, Invoice, Request, Announcement, VisitorCode, Poll…
+│   ├── routes/              # auth, admin, resident, ai
+│   └── services/ai_service.py   # OpenAI Vision + OCR fatura analizi
+├── web/                     # React 19 + Vite + Tailwind
+│   └── src/pages/{admin,resident}/
+└── mobile/                  # Flutter uygulaması
+    └── lib/{screens,models,services}/
 ```
 
----
+## 🔌 API Özeti
 
-## 📚 Dokümantasyon
-
-- [API Dokümantasyonu](docs/API.md)
-- [Veritabanı Şeması](docs/DATABASE_SCHEMA.md)
-- [Detaylı Kurulum](docs/SETUP.md)
-
----
-
-## 🗺️ Yol Haritası
-
-- [ ] Aylık gelir-gider grafiği
-- [ ] Flutter mobil uygulamanın tamamlanması
-- [ ] Online aidat ödeme entegrasyonu
-- [ ] E-posta / bildirim ile ödeme hatırlatmaları
-- [ ] Docker ile tek komutla kurulum
+| Modül | Örnek Endpoint'ler |
+|---|---|
+| Auth | `POST /api/auth/login`, `GET /api/auth/verify/:code` |
+| Yönetici | `GET /api/admin/dashboard`, `/dues`, `/invoices`, `/requests`, `/polls`, `/residents` |
+| Sakin | `GET /api/resident/my-dues`, `/visitor-codes`, `/polls/:id/vote`, `/requests` |
+| AI | `POST /api/ai/analyze-invoice` |
 
 ---
 
-**Geliştirici:** [@atctaha](https://github.com/atctaha) — Fırat Üniversitesi, Yazılım Mühendisliği
+**Geliştirici:** [@atctaha](https://github.com/atctaha) · Fırat Üniversitesi, Yazılım Mühendisliği

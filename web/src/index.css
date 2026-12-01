@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #FAF7F2;
+  --color-brand-sidebar: #1A1A1A;
+  --color-brand-primary: #2B5B41;
+  --color-brand-danger: #A83B3B;
+  --color-brand-card: #FFFFFF;
+  --color-brand-text: #1E1E1E;
+  --color-brand-text-muted: #6B7280;
+}
+
+body {
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand-text);
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+}
+
+/* Custom Utilities */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
