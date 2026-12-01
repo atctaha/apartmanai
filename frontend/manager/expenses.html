@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fatura Analizi - Yönetici Paneli</title>
+    <link rel="stylesheet" href="/frontend/shared/css/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">AptiSafe AI</a>
+                <div class="sidebar-subtitle">YÖNETİCİ PANELİ</div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">ANA MENÜ</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <span class="menu-item-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="complaints.html" class="menu-item">
+                        <span class="menu-item-icon">📝</span>
+                        Talep Yönetimi
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">FİNANS</div>
+                    <a href="payments.html" class="menu-item">
+                        <span class="menu-item-icon">💰</span>
+                        Aidat & Finans
+                    </a>
+                    <a href="expenses.html" class="menu-item active">
+                        <span class="menu-item-icon">📄</span>
+                        AI Fatura Analizi
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">YÖNETİM</div>
+                    <a href="residents.html" class="menu-item">
+                        <span class="menu-item-icon">👥</span>
+                        Sakin Listesi
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="btn btn-outline" style="width: 100%;">
+                    <span>🚪</span>
+                    Çıkış Yap
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title">AI Fatura Analizi</h1>
+                <div class="user-info">
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Yönetici</span>
+                        <span class="user-role">Yeşilyurt Sitesi</span>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">YA</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="stats-grid mb-3">
+                    <div class="stat-card">
+                        <div class="stat-icon red">📤</div>
+                        <div class="stat-label">BU AY TOPLAM GİDER</div>
+                        <div class="stat-value" id="monthlyExpenses">₺0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">></div>
+                        <div class="stat-label">TOPLAM FATURA</div>
+                        <div class="stat-value" id="totalExpenses">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">🤖</div>
+                        <div class="stat-label">AI ANALİZ SAYISI</div>
+                        <div class="stat-value" id="analyzedCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">⚠️</div>
+                        <div class="stat-label">ANOMALİ TESPİTİ</div>
+                        <div class="stat-value" id="anomalyCount">0</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Upload Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Yeni Fatura Ekle</h2>
+                        </div>
+                        <form id="expenseForm" style="padding: 1.5rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="title">Başlık</label>
+                                <input type="text" id="title" class="form-input" placeholder="Örn: Elektrik Faturası" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="category">Kategori</label>
+                                <select id="category" class="form-select" required>
+                                    <option value="">Kategori Seçin</option>
+                                    <option value="electricity">Elektrik</option>
+                                    <option value="water">Su</option>
+                                    <option value="gas">Doğalgaz</option>
+                                    <option value="maintenance">Bakım</option>
+                                    <option value="cleaning">Temizlik</option>
+                                    <option value="security">Güvenlik</option>
+                                    <option value="other">Diğer</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="amount">Tutar (₺)</label>
+                                <input type="number" id="amount" class="form-input" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="expensesdate">Fatura Tarihi</label>
+                                <input type="date" id="expensesdate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="file">Fatura Dosyası</label>
+                                <input type="file" id="file" class="form-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                                <small style="color: #6b7280; font-size: 0.875rem;">PDF, JPG veya PNG formatında</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Fatura Ekle
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Recent Expenses -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Son Faturalar</h2>
+                        </div>
+                        <div id="recentExpenses" style="max-height: 500px; overflow-y: auto;">
+                            <p style="text-align: center; padding: 2rem; color: #9ca3af;">Yükleniyor...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Expenses Table -->
+                <div class="card mt-3">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 class="card-title">Tüm Faturalar</h2>
+                        <select id="categoryFilter" class="form-select" style="width: 200px;" onchange="loadExpenses()">
+                            <option value="">Tüm Kategoriler</option>
+                            <option value="electricity">Elektrik</option>
+                            <option value="water">Su</option>
+                            <option value="gas">Doğalgaz</option>
+                            <option value="maintenance">Bakım</option>
+                            <option value="cleaning">Temizlik</option>
+                            <option value="security">Güvenlik</option>
+                            <option value="other">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>BAŞLIK</th>
+                                    <th>KATEGORİ</th>
+                                    <th>TUTAR</th>
+                                    <th>TARİH</th>
+                                    <th>AI ANALİZ</th>
+                                    <th>İŞLEMLER</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTable">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                                        Yükleniyor...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Analysis Detail Modal -->
+    <div id="analysisModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; padding: 2rem; overflow-y: auto;">
+        <div style="max-width: 700px; margin: 0 auto; background: white; border-radius: 1rem; padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">AI Analiz Sonucu</h2>
+                <button onclick="closeAnalysisModal()" style="font-size: 1.5rem; border: none; background: none; cursor: pointer;">o</button>
+            </div>
+            <div id="analysisDetail"></div>
+        </div>
+    </div>
+
+    <script src="/frontend/shared/js/api.js"></script>
+    <script src="/frontend/shared/js/auth.js"></script>
+    <script>
+        Auth.requireManager();
+        const user = Auth.getUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userAvatar').textContent = user.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function logout() {
+            if (confirm('Çıkış yapmak istedigginize emin misiniz?')) {
+                Auth.logout();
+            }
+        }
+
+        async function loadExpenses() {
+            try {
+                showLoading();
+                const category = document.getElementById('categoryFilter').value;
+                const params = category ? { category } : {};
+                const response = await API.getExpenses(params);
+                const expenses = response.data.expenses;
+
+                // Calculate stats
+                const now = new Date();
+                const currentMonth = now.getMonth();
+                const currentYear = now.getFullYear();
+
+                let monthlyTotal = 0;
+                let analyzedCount = 0;
+                let anomalyCount = 0;
+
+                expenses.forEach(e => {
+                    const expenseDate = new Date(e.expensesdate);
+                    if (expenseDate.getMonth() === currentMonth && expenseDate.getFullYear() === currentYear) {
+                        monthlyTotal += parseFloat(e.amount);
+                    }
+                    if (e.aisanalysis) {
+                        analyzedCount++;
+                        if (e.aisanalysis.issanomaly) anomalyCount++;
+                    }
+                });
+
+                document.getElementById('monthlyExpenses').textContent = formatCurrency(monthlyTotal);
+                document.getElementById('totalExpenses').textContent = expenses.length;
+                document.getElementById('analyzedCount').textContent = analyzedCount;
+                document.getElementById('anomalyCount').textContent = anomalyCount;
+
+                // Render table
+                const tableHTML = expenses.length > 0 ? expenses.map(e => {
+                    const hasAnalysis = e.aisanalysis && e.aisanalysis.analysissresult;
+                    const isAnomaly = hasAnalysis && e.aisanalysis.issanomaly;
+
+                    return `
+                        <tr>
+                            <td><strong>${e.title}</strong></td>
+                            <td><span class="badge badge-secondary">${getCategoryName(e.category)}</span></td>
+                            <td><strong>${formatCurrency(e.amount)}</strong></td>
+                            <td>${formatDate(e.expensesdate)}</td>
+                            <td>
+                                ${hasAnalysis
+                                    ? `<span class="badge ${isAnomaly ? 'badge-danger' : 'badge-success'}">${isAnomaly ? '⚠️ Anomali' : '✓ Normal'}</span>`
+                                    : '<span class="badge badge-secondary">Bekleniyor</span>'
+                                }
+                            </td>
+                            <td>
+                                ${hasAnalysis
+                                    ? `<button onclick="showAnalysis(${e.id})" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Detay</button>`
+                                    : `<button onclick="analyzeExpense(${e.id})" class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Analiz Et</button>`
+                                }
+                                ${e.filespath ? `<a href="http://localhost:5001${e.filespath}" target="sblank" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-left: 0.5rem;">Goruntule</a>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #9ca3af;">Henüz fatura bulunmuyor</td></tr>';
+
+                document.getElementById('expensesTable').innerHTML = tableHTML;
+
+                // Load recent expenses (last 5)
+                loadRecentExpenses(expenses.slice(0, 5));
+
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showError('Faturalar yüklenirken hata oluştu.');
+            }
+        }
+
+        function loadRecentExpenses(expenses) {
+            const html = expenses.length > 0 ? expenses.map(e => {
+                const hasAnalysis = e.aisanalysis && e.aisanalysis.analysissresult;
+                const isAnomaly = hasAnalysis && e.aisanalysis.issanomaly;
+
+                return `
+                    <div style="padding: 1rem; border-bottom: 1px solid #e5e7eb;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <strong style="color: #1f2937;">${e.title}</strong>
+                            <strong style="color: #2d5a3d;">${formatCurrency(e.amount)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.875rem; color: #6b7280;">${getCategoryName(e.category)} • ${formatDate(e.expensesdate)}</span>
+                            ${hasAnalysis
+                                ? `<span class="badge ${isAnomaly ? 'badge-danger' : 'badge-success'}" style="font-size: 0.75rem;">${isAnomaly ? '⚠️ Anomali' : '✓'}</span>`
+                                : '<span class="badge badge-secondary" style="font-size: 0.75rem;">Bekliyor</span>'
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p style="text-align: center; padding: 2rem; color: #9ca3af;">Henüz fatura bulunmuyor</p>';
+
+            document.getElementById('recentExpenses').innerHTML = html;
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                electricity: 'Elektrik',
+                water: 'Su',
+                gas: 'Dogalgaz',
+                maintenance: 'Bakım',
+                cleaning: 'Temizlik',
+                security: 'Güvenlik',
+                other: 'Diğer'
+            };
+            return names[category] || category;
+        }
+
+        async function analyzeExpense(id) {
+            if (!confirm('Bu fatura için AI analizi başlatılsın mı?')) return;
+
+            try {
+                showLoading();
+                await API.analyzeExpense(id);
+                showSuccess('AI analizi başlatıldı!');
+                loadExpenses();
+            } catch (error) {
+                hideLoading();
+                showError('Analiz başlatırken hata oluştu.');
+            }
+        }
+
+        async function showAnalysis(id) {
+            try {
+                showLoading();
+                const response = await API.getExpense(id);
+                const expense = response.data;
+                const analysis = expense.aisanalysis;
+
+                if (!analysis || !analysis.analysissresult) {
+                    showError('Analiz sonucu bulunamadı.');
+                    hideLoading();
+                    return;
+                }
+
+                const result = typeof analysis.analysissresult === 'string'
+                    ? JSON.parse(analysis.analysissresult)
+                    : analysis.analysissresult;
+
+                const html = `
+                    <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 2px solid #e5e7eb;">
+                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #1f2937; margin-bottom: 1rem;">${expense.title}</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <span style="color: #6b7280; font-size: 0.875rem;">Kategori:</span>
+                                <strong style="display: block; color: #1f2937;">${getCategoryName(expense.category)}</strong>
+                            </div>
+                            <div>
+                                <span style="color: #6b7280; font-size: 0.875rem;">Tutar:</span>
+                                <strong style="display: block; color: #2d5a3d;">${formatCurrency(expense.amount)}</strong>
+                            </div>
+                            <div>
+                                <span style="color: #6b7280; font-size: 0.875rem;">Tarih:</span>
+                                <strong style="display: block; color: #1f2937;">${formatDate(expense.expensesdate)}</strong>
+                            </div>
+                            <div>
+                                <span style="color: #6b7280; font-size: 0.875rm;">Durum:</span>
+                                <span class="badge ${analysis.issanomaly ? 'badge-danger' : 'badge-success'}">${analysis.issanomaly ? '⚠️ Anomali Tespit Edildi' : '✓ Normal'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: ${analysis.issanomaly ? '#fef2f2' : '#f0fdf4'}; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="font-weight: 600; margin-bottom: 0.5rem; color: ${analysis.issanomaly ? '#991b1b' : '#166534'};">
+                            🤖 AI Analiz Sonucu
+                        </h4>
+                        <p style="color: #374151; line-height: 1.6; white-space: pre-wrap;">${result.summary || result.analysis || 'Analiz sonucu yok'}</p>
+                    </div>
+
+                    ${result.details ? `
+                        <div style="margin-bottom: 1.5rem;">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem;">Detayl1 Bilgiler:</h4>
+                            <div style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem;">
+                                <pre style="white-space: pre-wrap; font-size: 0.875rem; color: #374151;">${JSON.stringify(result.details, null, 2)}</pre>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${analysis.issanomaly && result.recommendations ? `
+                        <div style="background: #fffbeb; padding: 1rem; border-radius: 0.5rem; border-left: 4px solid #f59e0b;">
+                            <h4 style="font-weight: 600; margin-bottom: 0.5rem; color: #92400e;">⚠️ Öneriler:</h4>
+                            <ul style="margin: 0; padding-left: 1.5rem; color: #78350f;">
+                                ${result.recommendations.map(r => `<li style="margin-bottom: 0.25rem;">${r}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    <div style="margin-top: 1.5rem; font-size: 0.875rem; color: #9ca3af;">
+                        Analiz Tarihi: ${formatDateTime(analysis.createdsat)}
+                    </div>
+                `;
+
+                document.getElementById('analysisDetail').innerHTML = html;
+                document.getElementById('analysisModal').style.display = 'block';
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showError('Analiz detayı yüklenirken hata oluştu.');
+            }
+        }
+
+        function closeAnalysisModal() {
+            document.getElementById('analysisModal').style.display = 'none';
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('amount', document.getElementById('amount').value);
+            formData.append('expensesdate', document.getElementById('expensesdate').value);
+
+            const fileInput = document.getElementById('file');
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            try {
+                showLoading();
+                await API.createExpense(formData);
+                showSuccess('Fatura başarıyla eklendi!');
+                document.getElementById('expenseForm').reset();
+                loadExpenses();
+            } catch (error) {
+                hideLoading();
+                showError('Fatura eklenirken hata oluştu.');
+            }
+        });
+
+        loadExpenses();
+    </script>
+</body>
+</html>

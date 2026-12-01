@@ -1,0 +1,29 @@
+# Ortam değişkenleri / gizli bilgiler
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+
+# Veritabanı ve çalışma zamanı dosyaları
+*.db
+*.sqlite3
+backend/instance/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/logs/
+*.log
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+
+# Sistem / editör
+.DS_Store
+.vscode/
+.idea/

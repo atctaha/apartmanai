@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakin Listesi - Yönetici Paneli</title>
+    <link rel="stylesheet" href="/frontend/shared/css/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">AptiSafe AI</a>
+                <div class="sidebar-subtitle">YÖNETİCİ PANELİ</div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">ANA MENÜ</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <span class="menu-item-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="complaints.html" class="menu-item">
+                        <span class="menu-item-icon">📝</span>
+                        Talep Yönetimi
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">FİNANS</div>
+                    <a href="payments.html" class="menu-item">
+                        <span class="menu-item-icon">💰</span>
+                        Aidat & Finans
+                    </a>
+                    <a href="expenses.html" class="menu-item">
+                        <span class="menu-item-icon">📄</span>
+                        AI Fatura Analizi
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">YÖNETİM</div>
+                    <a href="residents.html" class="menu-item active">
+                        <span class="menu-item-icon">👥</span>
+                        Sakin Listesi
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="btn btn-outline" style="width: 100%;">
+                    <span>🚪</span>
+                    Çıkış Yap
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title">Sakin Listesi</h1>
+                <div class="user-info">
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Yönetici</span>
+                        <span class="user-role">Yeşilyurt Sitesi</span>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">YA</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="stats-grid mb-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">🏢</div>
+                        <div class="stat-label">TOPLAM DAİRE</div>
+                        <div class="stat-value" id="totalApartments">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">👤</div>
+                        <div class="stat-label">AKTİF SAKİNLER</div>
+                        <div class="stat-value" id="activeResidents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">🏠</div>
+                        <div class="stat-label">DOLU DAİRELER</div>
+                        <div class="stat-value" id="occupiedApartments">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">📭</div>
+                        <div class="stat-label">BOŞ DAİRELER</div>
+                        <div class="stat-value" id="emptyApartments">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 class="card-title">Sakinler</h2>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <select id="apartmentFilter" class="form-select" style="width: 200px;" onchange="loadResidents()">
+                                <option value="">Tüm Daireler</option>
+                            </select>
+                            <button onclick="showAddApartment()" class="btn btn-outline">
+                                + Daire Ekle
+                            </button>
+                            <button onclick="showAddResident()" class="btn btn-primary">
+                                + Yeni Sakin Ekle
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>AD SOYAD</th>
+                                    <th>DAİRE</th>
+                                    <th>E-POSTA</th>
+                                    <th>TELEFON</th>
+                                    <th>DURUM</th>
+                                    <th>İŞLEMLER</th>
+                                </tr>
+                            </thead>
+                            <tbody id="residentsTable">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                                        Yükleniyor...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Apartment Modal -->
+    <div id="apartmentModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; padding: 2rem; overflow-y: auto;">
+        <div style="max-width: 500px; margin: 0 auto; background: white; border-radius: 1rem; padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Yeni Daire Ekle</h2>
+                <button onclick="closeApartmentModal()" style="font-size: 2rem; border: none; background: none; cursor: pointer; color: #6b7280; line-height: 1;">×</button>
+            </div>
+            <form id="apartmentForm">
+                <div class="form-group">
+                    <label class="form-label" for="apartmentNumber">Daire Numarası</label>
+                    <input type="text" id="apartmentNumber" class="form-input" placeholder="Örn: A-101, 1, 2A" required>
+                    <small style="color: #6b7280; font-size: 0.875rem;">Daire numarasını girin (Örn: A-101, 1, 2A)</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="floor">Kat</label>
+                    <input type="number" id="floor" class="form-input" placeholder="Örn: 1, 2, 3" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="apartmentBlock">Blok</label>
+                    <input type="text" id="apartmentBlock" class="form-input" placeholder="Örn: A, B, C">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" onclick="closeApartmentModal()" class="btn btn-outline" style="flex: 1;">İptal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Resident Modal -->
+    <div id="residentModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; padding: 2rem; overflow-y: auto;">
+        <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 1rem; padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;" id="modalTitle">Yeni Sakin Ekle</h2>
+                <button onclick="closeResidentModal()" style="font-size: 2rem; border: none; background: none; cursor: pointer; color: #6b7280; line-height: 1;">×</button>
+            </div>
+            <form id="residentForm">
+                <input type="hidden" id="residentId">
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Ad Soyad</label>
+                    <input type="text" id="full_name" class="form-input" placeholder="Ahmet Yılmaz" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">E-posta</label>
+                    <input type="email" id="email" class="form-input" placeholder="ahmet@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phone">Telefon</label>
+                    <input type="tel" id="phone" class="form-input" placeholder="05XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="apartment_id">Daire</label>
+                    <select id="apartment_id" class="form-select" required>
+                        <option value="">Daire Seçin</option>
+                    </select>
+                </div>
+                <div class="form-group" id="passwordGroup">
+                    <label class="form-label" for="password">Şifre</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••">
+                    <small style="color: #6b7280; font-size: 0.875rem;">En az 6 karakter</small>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" onclick="closeResidentModal()" class="btn btn-outline" style="flex: 1;">İptal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/frontend/shared/js/api.js"></script>
+    <script src="/frontend/shared/js/auth.js"></script>
+    <script>
+        Auth.requireManager();
+        const user = Auth.getUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userAvatar').textContent = user.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function logout() {
+            if (confirm('Çıkış yapmak istediğiniz emin misiniz?')) {
+                Auth.logout();
+            }
+        }
+
+        let allApartments = [];
+        let allResidents = [];
+
+        async function loadApartments() {
+            try {
+                const response = await API.getApartments();
+                allApartments = response.data.apartments;
+
+                // Populate apartment filter
+                const filterHTML = '<option value="">Tüm Daireler</option>' +
+                    allApartments.map(a => `<option value="${a.id}">Daire ${a.apartment_number}</option>`).join('');
+                document.getElementById('apartmentFilter').innerHTML = filterHTML;
+
+                // Populate apartment select in modal
+                const selectHTML = '<option value="">Daire Seçin</option>' +
+                    allApartments.map(a => `<option value="${a.id}">Daire ${a.apartment_number}</option>`).join('');
+                document.getElementById('apartment_id').innerHTML = selectHTML;
+            } catch (error) {
+                console.error('Apartments error:', error);
+            }
+        }
+
+        async function loadResidents() {
+            try {
+                showLoading();
+                const apartmentId = document.getElementById('apartmentFilter').value;
+                const params = apartmentId ? { apartment_id: apartmentId } : {};
+                const response = await API.getResidents(params);
+                allResidents = response.data.residents;
+
+                // Calculate stats
+                const totalApartments = allApartments.length;
+                const activeResidents = allResidents.filter(r => r.role === 'resident').length;
+                const occupiedApartments = new Set(allResidents.filter(r => r.apartment_id).map(r => r.apartment_id)).size;
+                const emptyApartments = totalApartments - occupiedApartments;
+
+                document.getElementById('totalApartments').textContent = totalApartments;
+                document.getElementById('activeResidents').textContent = activeResidents;
+                document.getElementById('occupiedApartments').textContent = occupiedApartments;
+                document.getElementById('emptyApartments').textContent = emptyApartments;
+
+                // Render table
+                const tableHTML = allResidents.length > 0 ? allResidents.map(r => `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #2d5a3d 0%, #3d7a5d 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                                    ${r.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
+                                </div>
+                                <strong>${r.full_name}</strong>
+                            </div>
+                        </td>
+                        <td><strong>Daire ${r.apartment?.apartment_number || '-'}</strong></td>
+                        <td>${r.email}</td>
+                        <td>${r.phone || '-'}</td>
+                        <td>${r.role === 'resident' ? '<span class="badge badge-success">Aktif</span>' : '<span class="badge badge-secondary">Pasif</span>'}</td>
+                        <td>
+                            <button onclick="editResident(${r.id})" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-right: 0.5rem;">Düzenle</button>
+                            <button onclick="deleteResident(${r.id})" class="btn btn-danger" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Sil</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #9ca3af;">Henüz sakin bulunmuyor</td></tr>';
+
+                document.getElementById('residentsTable').innerHTML = tableHTML;
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showError('Sakinler yüklenirken hata oluştu.');
+            }
+        }
+
+        function showAddApartment() {
+            document.getElementById('apartmentForm').reset();
+            document.getElementById('apartmentModal').style.display = 'block';
+        }
+
+        function closeApartmentModal() {
+            document.getElementById('apartmentModal').style.display = 'none';
+            document.getElementById('apartmentForm').reset();
+        }
+
+        function showAddResident() {
+            document.getElementById('modalTitle').textContent = 'Yeni Sakin Ekle';
+            document.getElementById('residentId').value = '';
+            document.getElementById('residentForm').reset();
+            document.getElementById('passwordGroup').style.display = 'block';
+            document.getElementById('password').required = true;
+            document.getElementById('residentModal').style.display = 'block';
+        }
+
+        function editResident(id) {
+            const resident = allResidents.find(r => r.id === id);
+            if (!resident) return;
+
+            document.getElementById('modalTitle').textContent = 'Sakin Düzenle';
+            document.getElementById('residentId').value = resident.id;
+            document.getElementById('full_name').value = resident.full_name;
+            document.getElementById('email').value = resident.email;
+            document.getElementById('phone').value = resident.phone || '';
+            document.getElementById('apartment_id').value = resident.apartment_id;
+            document.getElementById('passwordGroup').style.display = 'block';
+            document.getElementById('password').required = false;
+            document.getElementById('password').placeholder = 'Değiştirmek için yeni şifre girin';
+            document.getElementById('residentModal').style.display = 'block';
+        }
+
+        async function deleteResident(id) {
+            if (!confirm('Bu sakini silmek istediğinize emin misiniz?')) return;
+
+            try {
+                showLoading();
+                await API.deleteResident(id);
+                showSuccess('Sakin başarıyla silindi!');
+                loadResidents();
+            } catch (error) {
+                hideLoading();
+                showError('Sakin silinirken hata oluştu.');
+            }
+        }
+
+        function closeResidentModal() {
+            document.getElementById('residentModal').style.display = 'none';
+            document.getElementById('residentForm').reset();
+        }
+
+        document.getElementById('apartmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                apartment_number: document.getElementById('apartmentNumber').value,
+                floor: document.getElementById('floor').value ? parseInt(document.getElementById('floor').value) : null,
+                block: document.getElementById('apartmentBlock').value || null
+            };
+
+            try {
+                showLoading();
+                await API.addApartment(data);
+                showSuccess('Daire başarıyla eklendi!');
+                closeApartmentModal();
+                await loadApartments();
+                loadResidents();
+            } catch (error) {
+                hideLoading();
+                showError(error.message || 'Daire eklenirken hata oluştu.');
+            }
+        });
+
+        document.getElementById('residentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('residentId').value;
+            const data = {
+                full_name: document.getElementById('full_name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                apartment_id: parseInt(document.getElementById('apartment_id').value),
+                role: 'resident'
+            };
+
+            const password = document.getElementById('password').value;
+            if (password) {
+                data.password = password;
+            }
+
+            try {
+                showLoading();
+                if (id) {
+                    // Update existing resident
+                    await API.updateResident(id, data);
+                    showSuccess('Sakin başarıyla güncellendi!');
+                } else {
+                    // Create new resident
+                    await API.createResident(data);
+                    showSuccess('Sakin başarıyla eklendi!');
+                }
+                closeResidentModal();
+                loadResidents();
+            } catch (error) {
+                hideLoading();
+                showError(error.message || 'İşlem sırasında hata oluştu.');
+            }
+        });
+
+        // Initialize
+        loadApartments().then(() => loadResidents());
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş - AptiSafe AI</title>
+    <link rel="stylesheet" href="/frontend/shared/css/main.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1 class="login-logo">AptiSafe AI</h1>
+                <p class="login-subtitle">Apartman Yönetim Sistemi</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">E-posta</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-input"
+                        placeholder="ornek@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Şifre</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-input"
+                        placeholder="••••••••"
+                        required
+                    >
+                </div>
+
+                <div id="errorMessage" class="form-error" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/frontend/shared/js/api.js"></script>
+    <script src="/frontend/shared/js/auth.js"></script>
+    <script>
+        // Redirect if already logged in
+        if (Auth.isLoggedIn()) {
+            const user = Auth.getUser();
+            if (user.role === 'manager') {
+                window.location.href = '/frontend/manager/dashboard.html';
+            } else if (user.role === 'resident') {
+                window.location.href = '/frontend/resident/dashboard.html';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            // Hide error message
+            errorDiv.style.display = 'none';
+
+            try {
+                showLoading();
+
+                const user = await Auth.login(email, password);
+
+                // Redirect based on role
+                if (user.role === 'manager') {
+                    window.location.href = '/frontend/manager/dashboard.html';
+                } else if (user.role === 'resident') {
+                    window.location.href = '/frontend/resident/dashboard.html';
+                } else {
+                    throw new Error('Geçersiz kullanıcı rolü.');
+                }
+            } catch (error) {
+                hideLoading();
+                errorDiv.textContent = error.message || 'Giriş başarısız. Lütfen bilgilerinizi kontrol edin.';
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
